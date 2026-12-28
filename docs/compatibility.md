@@ -10,7 +10,7 @@
 ## Operating systems
 
 CI builds and race-tests every commit on Linux (ubuntu-24.04), Windows
-(windows-2022), and macOS (macos-15); releases ship linux/darwin/windows for
+(windows-2022), and macOS (macos-latest); releases ship linux/darwin/windows for
 amd64 and arm64. Platform-specific code is limited to disk statistics
 (the inspector repo's `disk_*.go`) and the Windows default-terminal setting.
 
