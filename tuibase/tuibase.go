@@ -109,6 +109,9 @@ func Run(opts Options, options ...Option) error {
 // services and wrappers embedding a tui-base app.
 func RunContext(ctx context.Context, opts Options, options ...Option) error {
 	opts = applyOptions(opts, options)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	// Move into Windows Terminal before building anything when running under the
 	// legacy console; if a relaunch was started, this process is done.
 	// ProfileName defaults to the app name so a profile installed via

@@ -33,15 +33,15 @@ jobs:
         with:
           fetch-depth: 0
       - name: Set up Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
-          go-version: '1.27.x'
+          go-version: '1.27.5'
       - name: Install stringer
         # Pinned (CI-1): bump alongside the golang.org/x/tools dependency.
-        run: go install golang.org/x/tools/cmd/stringer@v0.47.0
+        run: go install golang.org/x/tools/cmd/stringer@v0.54.0
       - name: Install cosign
         # I-8 (Q-17): keyless OIDC signing of the release checksum file.
-        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # cosign-installer v4 only installs cosign >= v2.6, which default to the
           # new Sigstore bundle format. The goreleaser signs block writes a single
@@ -49,7 +49,7 @@ jobs:
           cosign-release: 'v3.0.6'
       - name: Install syft
         # I-8: SBOM generation for goreleaser's sboms section.
-        uses: anchore/sbom-action/download-syft@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
       # The README gallery links releases/latest/download/<name>.gif, so the
       # tag has to carry the gifs. Immutable releases can only attach assets
       # while the release is created — goreleaser does that via
@@ -80,7 +80,7 @@ jobs:
           fi
           echo "staged $staged gif(s) for the release"
       - name: Run goreleaser
-        uses: goreleaser/goreleaser-action@f06c13b6b1a9625abc9e6e439d9c05a8f2190e94 # v7
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7
         with:
           # Pinned (CI-1): releases must be reproducible.
           version: v2.16.0

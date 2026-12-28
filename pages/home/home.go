@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"math/rand/v2"
+	neturl "net/url"
 	"os/exec"
 	"runtime"
 	"slices"
@@ -629,11 +630,37 @@ func (m *HomePageModel) themeSource() (name, url string, ok bool) {
 	if c.OrigTint == nil || len(c.OrigTint.CreditSources) == 0 {
 		return "", "", false
 	}
-	src := c.OrigTint.CreditSources[0]
-	if src.Link == "" {
+	for _, source := range c.OrigTint.CreditSources {
+		if source == nil {
+			continue
+		}
+		if name, url, ok = splitThemeCredit(source.Name); ok {
+			return name, url, true
+		}
+	}
+	return "", "", false
+}
+
+func splitThemeCredit(credit string) (name, rawURL string, ok bool) {
+	start := strings.Index(credit, "https://")
+	if start < 0 {
+		start = strings.Index(credit, "http://")
+	}
+	if start < 0 {
 		return "", "", false
 	}
-	return src.Name, src.Link, true
+
+	end := len(credit)
+	if offset := strings.IndexAny(credit[start:], " \t\r\n)>\"]"); offset >= 0 {
+		end = start + offset
+	}
+	rawURL = strings.TrimRight(credit[start:end], ".,;")
+	parsed, err := neturl.ParseRequestURI(rawURL)
+	if err != nil || parsed.Host == "" {
+		return "", "", false
+	}
+	name = strings.TrimRight(strings.TrimSpace(credit[:start]), "([< ")
+	return name, rawURL, true
 }
 
 // themeURLLine renders the current theme's attribution URL as a real OSC-8
@@ -1109,11 +1136,12 @@ func (m *HomePageModel) onWheel(mo tea.Mouse) tea.Cmd {
 		m.disksTbl.HandleWheel(mo.Button == tea.MouseWheelUp)
 		return nil
 	}
-	switch mo.Button {
+	switch mo.Button { //nolint:exhaustive // Only wheel directions affect scrolling.
 	case tea.MouseWheelUp:
 		m.vp.ScrollUp(1)
 	case tea.MouseWheelDown:
 		m.vp.ScrollDown(1)
+	default:
 	}
 	return nil
 }
