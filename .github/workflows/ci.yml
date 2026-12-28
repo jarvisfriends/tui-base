@@ -21,10 +21,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macOS included (CI-2): darwin binaries are released, and
-        # disk_unix.go has a Darwin-specific int32/int64 divergence that only
-        # a darwin build+test run exercises.
-        os: [ubuntu-24.04, windows-2022, macos-latest]
+        # Windows is exercised natively; Darwin is cross-compiled by the
+        # verify-darwin job below because hosted macOS runners are unavailable
+        # for this organization.
+        os: [ubuntu-24.04, windows-2022]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Go
@@ -66,6 +66,33 @@ jobs:
       - name: go mod verify
         if: matrix.os == 'ubuntu-24.04'
         run: go mod verify
+
+  verify-darwin:
+    name: Verify (darwin cross-compile)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: '1.27.5'
+      - name: Compile darwin packages and tests
+        env:
+          CGO_ENABLED: "0"
+          GOOS: darwin
+          GOARCH: amd64
+        run: |
+          go build ./...
+          out_dir=$(mktemp -d)
+          for pkg in $(go list ./...); do
+            output="$out_dir/$(echo "$pkg" | tr '/.' '__')"
+            go test -c -o "$output.test" "$pkg"
+          done
+      - name: Vet darwin packages
+        env:
+          GOOS: darwin
+          GOARCH: amd64
+        run: go vet ./...
 
   go-generate:
     name: go generate drift
