@@ -24,7 +24,7 @@ jobs:
         # macOS included (CI-2): darwin binaries are released, and
         # disk_unix.go has a Darwin-specific int32/int64 divergence that only
         # a darwin build+test run exercises.
-        os: [ubuntu-24.04, windows-2022, macos-15-intel]
+        os: [ubuntu-24.04, windows-2022, macos-15]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Set up Go
