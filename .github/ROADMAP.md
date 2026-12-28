@@ -77,8 +77,8 @@ Answers here unblock the tagged tasks below. Recommendations included where one 
 
 | Status | # | Task | Notes |
 |---|---|---|---|
-| ✅ Done | CI-1 | **Pin tool versions** | Done 2026-07-03: golangci-lint v2.12.2 (lint action + coverage job), stringer v0.47.0 (ci + release), govulncheck v1.5.0, goreleaser v2.16.0. `uses:` actions stay dependabot-managed; the `go install` pins need manual bumps (comments mark them). |
-| ✅ Done | CI-2 | Add macOS to CI matrix | Done 2026-07-03: `macos-14` added to the verify matrix (build + race tests + vet). |
+| ✅ Done | CI-1 | **Pin tool versions** | Done 2026-07-03: golangci-lint v2.15.0 (lint action + coverage job), stringer v0.54.0 (ci + release), govulncheck v1.5.0, goreleaser v2.16.0. `uses:` actions stay dependabot-managed; the `go install` pins need manual bumps (comments mark them). |
+| ✅ Done | CI-2 | Add macOS to CI matrix | Done 2026-07-03: Darwin packages and tests are cross-compiled on Ubuntu; GoReleaser separately validates release binaries because hosted macOS capacity is unavailable. |
 | ✅ Done | CI-3 | Wire fuzz tests into CI | Done 2026-07-03: `fuzz-smoke` job runs both targets 30 s each via `tools/fuzz.sh` (FUZZTIME env; script's stale `pages/debug` path fixed). Committing a `testdata/fuzz/` corpus stays open as a nice-to-have. |
 | ✅ Done | CI-4 | Wire benchmarks into CI | Done 2026-07-03: `bench` job runs `-bench . -benchmem` and uploads `bench.txt` artifacts; informational only (shared runners too noisy for hard gates). |
 | ✅ Done | CI-5 | Add CodeQL scanning | Updated 2026-07-05: GitHub CodeQL **default setup** is the active scan path for this repo; the checked-in advanced workflow was removed because GitHub rejects advanced-setup SARIF uploads while default setup is enabled. |

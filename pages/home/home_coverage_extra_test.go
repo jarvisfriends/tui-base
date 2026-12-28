@@ -113,10 +113,10 @@ func TestThemeSourceBranches(t *testing.T) {
 		t.Error("openThemeSourceCmd without a source should be nil")
 	}
 
-	// A credit entry whose link is empty is treated as no attribution.
-	emptyLink := *styles.Active()
-	emptyLink.OrigTint = &tint.Tint{CreditSources: []*tint.CreditSource{{Name: "n", Link: ""}}}
-	m.SetColors(&emptyLink)
+	// A credit entry with no embedded URL is treated as no attribution.
+	withoutURL := *styles.Active()
+	withoutURL.OrigTint = &tint.Tint{CreditSources: []*tint.CreditSource{{Name: "n"}}}
+	m.SetColors(&withoutURL)
 	if _, _, ok := m.themeSource(); ok {
 		t.Error("themeSource with an empty link should report ok=false")
 	}
@@ -125,9 +125,13 @@ func TestThemeSourceBranches(t *testing.T) {
 	withLink := *styles.Active()
 	withLink.OrigTint = &tint.Tint{
 		ID:            "cover_tint",
-		CreditSources: []*tint.CreditSource{{Name: "Source", Link: "https://example.invalid"}},
+		CreditSources: []*tint.CreditSource{{Name: "Source (https://example.invalid)"}},
 	}
 	m.SetColors(&withLink)
+	name, sourceURL, ok := m.themeSource()
+	if !ok || name != "Source" || sourceURL != "https://example.invalid" {
+		t.Errorf("themeSource = %q, %q, %v", name, sourceURL, ok)
+	}
 	if line := m.themeURLLine(); line == "" {
 		t.Error("themeURLLine with a source should render")
 	}

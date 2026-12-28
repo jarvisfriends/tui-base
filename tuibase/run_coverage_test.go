@@ -5,8 +5,6 @@ package tuibase
 
 import (
 	"context"
-	"io"
-	"os"
 	"runtime"
 	"testing"
 	"time"
@@ -35,26 +33,6 @@ func TestWindowsTerminalHelpersOffWindows(t *testing.T) {
 // end to end with an already-canceled context: the program must build, start,
 // and shut down cleanly instead of blocking on a live terminal.
 func TestRunReturnsWhenContextCanceled(t *testing.T) {
-	// Capture stdout for the duration: the Bubble Tea renderer writes terminal
-	// control sequences that would otherwise pollute the test output.
-	origStdout := os.Stdout
-	r, w, err := os.Pipe()
-	if err != nil {
-		t.Fatal(err)
-	}
-	os.Stdout = w
-	drained := make(chan struct{})
-	go func() {
-		_, _ = io.Copy(io.Discard, r)
-		close(drained)
-	}()
-	defer func() {
-		os.Stdout = origStdout
-		_ = w.Close()
-		<-drained
-		_ = r.Close()
-	}()
-
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // already canceled: RunContext must return promptly
 

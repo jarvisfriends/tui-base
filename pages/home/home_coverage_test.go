@@ -19,8 +19,12 @@ import (
 func tintWithSource() string {
 	styles.VerifyRegistry()
 	for _, t := range tint.Tints() {
-		if len(t.CreditSources) > 0 && t.CreditSources[0].Link != "" {
-			return t.ID
+		for _, source := range t.CreditSources {
+			if source != nil {
+				if _, _, ok := splitThemeCredit(source.Name); ok {
+					return t.ID
+				}
+			}
 		}
 	}
 	return ""
